@@ -1,6 +1,29 @@
-import { History, ShieldCheck, Smartphone } from "lucide-react";
+"use client";
+
+import { useState } from "react";
+import { History, Smartphone } from "lucide-react";
+import {
+  UnitInfoForm,
+  type UnitFormValues,
+} from "@/components/UnitInfoForm";
+import { DEFAULT_TARGET_PROFIT, REGION_TYPES } from "@/data/qcPresets";
+
+const INITIAL_UNIT_FORM: UnitFormValues = {
+  modelName: "",
+  regionType: REGION_TYPES[0],
+  askingPrice: 0,
+  marketPrice: 0,
+  targetProfit: DEFAULT_TARGET_PROFIT,
+  notes: "",
+};
 
 export default function HomePage() {
+  const [unitForm, setUnitForm] = useState<UnitFormValues>(INITIAL_UNIT_FORM);
+
+  const handleUnitFormChange = (next: Partial<UnitFormValues>) => {
+    setUnitForm((prev) => ({ ...prev, ...next }));
+  };
+
   return (
     <main className="flex flex-1 flex-col gap-4">
       <header className="liquid-glass sticky top-3 z-20 flex items-center justify-between rounded-3xl px-4 py-3">
@@ -28,20 +51,7 @@ export default function HomePage() {
         </button>
       </header>
 
-      <section className="liquid-glass rounded-3xl p-5">
-        <div className="mb-3 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-sky-800 liquid-pill">
-          <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Fondasi MVP Siap</span>
-        </div>
-        <h2 className="text-lg font-bold tracking-tight text-slate-900">
-          Kalkulator QC &amp; Harga Nego Maksimal
-        </h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-          Struktur mobile-first dan tema iOS Liquid Glass sudah siap. Form input
-          unit, checklist QC interaktif, panel hasil nego, dan riwayat lokal
-          akan dibangun pada task berikutnya.
-        </p>
-      </section>
+      <UnitInfoForm values={unitForm} onChange={handleUnitFormChange} />
     </main>
   );
 }

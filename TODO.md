@@ -13,7 +13,7 @@ Daftar task bertahap untuk membangun MVP sesuai [SPEC.md](./SPEC.md) dan [RULES.
   - Buat fungsi kalkulasi murni (total potongan minus, max buy price, indikator deal, format Rupiah, generator teks ringkasan QC & poin nego) di `src/lib/calculator.ts`.
   - Verifikasi dengan `npx tsc --noEmit`.
 
-- [ ] **Task 3: Form Input Dasar Unit & Target Harga**
+- [x] **Task 3: Form Input Dasar Unit & Target Harga**
   - Buat komponen `src/components/UnitInfoForm.tsx` untuk input Nama/Model HP, Region/Tipe (Resmi iBox / Inter All Operator / WiFi Only), Harga Penawaran Penjual, Estimasi Harga Pasar Normal, Target Profit Minimal (default Rp 300.000), dan catatan opsional.
   - Pastikan semua input angka menolak nilai negatif dan memiliki label aksesibel.
   - Integrasikan ke `src/app/page.tsx` dan verifikasi dengan `npx tsc --noEmit` / `npm run build`.
