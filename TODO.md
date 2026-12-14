@@ -28,7 +28,7 @@ Daftar task bertahap untuk membangun MVP sesuai [SPEC.md](./SPEC.md) dan [RULES.
   - Tambahkan tombol **Copy Ringkasan** ke clipboard dengan feedback status tersalin, serta tombol reset sesi.
   - Verifikasi dengan `npx tsc --noEmit` / `npm run build`.
 
-- [ ] **Task 6: Riwayat QC (`localStorage`) & Audit Akhir**
+- [x] **Task 6: Riwayat QC (`localStorage`) & Audit Akhir**
   - Buat custom hook `src/hooks/useQCHistory.ts` dengan `isMounted` guard dan `try/catch` untuk simpan, lihat ulang (muat ke form), dan hapus riwayat QC di `localStorage`.
   - Buat modal/drawer riwayat (`src/components/HistoryDrawer.tsx`) yang bisa ditutup dengan tombol `Esc` dan memiliki `aria-label` lengkap pada setiap tombol ikon.
   - Lakukan pengecekan akhir aksesibilitas, keamanan (tanpa `any`, tanpa `dangerouslySetInnerHTML`, tanpa angka negatif), serta jalankan `npx tsc --noEmit` dan `npm run build`.
