@@ -18,7 +18,7 @@ Daftar task bertahap untuk membangun MVP sesuai [SPEC.md](./SPEC.md) dan [RULES.
   - Pastikan semua input angka menolak nilai negatif dan memiliki label aksesibel.
   - Integrasikan ke `src/app/page.tsx` dan verifikasi dengan `npx tsc --noEmit` / `npm run build`.
 
-- [ ] **Task 4: Interactive QC Checklist & Minus Custom**
+- [x] **Task 4: Interactive QC Checklist & Minus Custom**
   - Buat komponen checklist terkelompok per kategori di `src/components/` (jaga tiap file `<200` baris) dengan status `Aman (Rp 0)` / `Minus` dan nominal potongan yang bisa diedit langsung.
   - Tambahkan fitur tambah & hapus **Minus Custom** untuk temuan di luar daftar preset.
   - Integrasikan state checklist ke `src/app/page.tsx` dan verifikasi dengan `npx tsc --noEmit` / `npm run build`.
