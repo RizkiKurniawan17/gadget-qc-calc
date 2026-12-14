@@ -108,7 +108,7 @@ export function QCChecklist({
         return (
           <div
             key={group.id}
-            className="liquid-glass qc-group-card rounded-3xl p-4 sm:p-5"
+            className="liquid-glass rounded-3xl p-4 sm:p-5"
           >
             <div className="mb-3 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">

@@ -119,7 +119,7 @@ export function NegotiationSummaryBar({
       aria-label="Ringkasan hasil negosiasi"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
     >
-      <div className="liquid-glass pointer-events-auto mx-auto w-full max-w-lg rounded-3xl p-3.5 shadow-xl">
+      <div className="liquid-glass-strong pointer-events-auto mx-auto w-full max-w-lg rounded-3xl p-3.5 shadow-xl">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold tracking-wide text-slate-600 uppercase">

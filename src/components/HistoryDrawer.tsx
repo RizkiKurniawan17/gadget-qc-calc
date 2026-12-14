@@ -108,7 +108,7 @@ export function HistoryDrawer({
       className="history-dialog"
       {...CLOSED_BY_ATTR}
     >
-      <div className="liquid-glass flex max-h-[82dvh] w-full flex-col rounded-3xl p-4 shadow-2xl sm:p-5">
+      <div className="liquid-glass-strong flex max-h-[82dvh] w-full flex-col rounded-3xl p-4 shadow-2xl sm:p-5">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="liquid-pill flex h-10 w-10 items-center justify-center text-[#0b2275]">
