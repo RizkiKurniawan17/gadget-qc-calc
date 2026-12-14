@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, RotateCcw, X } from "lucide-react";
+import { AlertCircle, Check, Copy, RotateCcw, X } from "lucide-react";
 import { formatRupiah } from "@/lib/calculator";
 import type { DealIndicator, DealStatus } from "@/types/qc";
 
@@ -38,10 +38,13 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
     const textarea = document.createElement("textarea");
     textarea.value = text;
     textarea.setAttribute("readonly", "");
+    textarea.setAttribute("aria-hidden", "true");
+    textarea.tabIndex = -1;
     textarea.style.position = "fixed";
     textarea.style.opacity = "0";
     document.body.appendChild(textarea);
-    textarea.select();
+    textarea.focus({ preventScroll: true });
+    textarea.setSelectionRange(0, text.length);
     const ok = document.execCommand("copy");
     document.body.removeChild(textarea);
     return ok;
@@ -57,7 +60,9 @@ export function NegotiationSummaryBar({
   summaryText,
   onReset,
 }: NegotiationSummaryBarProps) {
-  const [copied, setCopied] = useState(false);
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "failed">(
+    "idle"
+  );
   const [confirmReset, setConfirmReset] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
   const resetTimerRef = useRef<number | null>(null);
@@ -75,15 +80,12 @@ export function NegotiationSummaryBar({
 
   const handleCopy = async () => {
     const success = await copyTextToClipboard(summaryText);
-    if (!success) {
-      return;
-    }
-    setCopied(true);
+    setCopyStatus(success ? "copied" : "failed");
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      setCopyStatus("idle");
     }, 2000);
   };
 
@@ -120,7 +122,7 @@ export function NegotiationSummaryBar({
       <div className="liquid-glass pointer-events-auto mx-auto w-full max-w-lg rounded-3xl p-3.5 shadow-xl">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            <p className="text-[11px] font-semibold tracking-wide text-slate-600 uppercase">
               Harga Nego Maksimal
             </p>
             <p className="mt-0.5 truncate text-xl leading-tight font-extrabold tracking-tight text-slate-900 tabular-nums sm:text-2xl">
@@ -135,7 +137,7 @@ export function NegotiationSummaryBar({
           </span>
         </div>
 
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-600">
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-700">
           <span>
             Total Potongan:{" "}
             <strong className="font-bold text-rose-700 tabular-nums">
@@ -143,26 +145,41 @@ export function NegotiationSummaryBar({
             </strong>
           </span>
           {deal.status === "negotiate" || deal.status === "skip" ? (
-            <span className="truncate text-[11px] font-medium text-slate-500 tabular-nums">
+            <span className="truncate text-[11px] font-medium text-slate-600 tabular-nums">
               Lebih {formatRupiah(deal.gap)}
             </span>
           ) : null}
         </div>
+
+        <span role="status" aria-live="polite" className="sr-only">
+          {copyStatus === "copied"
+            ? "Ringkasan negosiasi berhasil disalin ke clipboard."
+            : copyStatus === "failed"
+              ? "Gagal menyalin ringkasan ke clipboard."
+              : ""}
+        </span>
 
         <div className="mt-3 flex items-center gap-2">
           <button
             type="button"
             onClick={handleCopy}
             className={
-              copied
-                ? "inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98]"
-                : "inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.98]"
+              copyStatus === "copied"
+                ? "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-emerald-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98]"
+                : copyStatus === "failed"
+                  ? "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-rose-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.98]"
+                  : "inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-[#0b2275] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#081a5c] active:scale-[0.98]"
             }
           >
-            {copied ? (
+            {copyStatus === "copied" ? (
               <>
                 <Check className="h-4 w-4" aria-hidden="true" />
                 <span>Tersalin!</span>
+              </>
+            ) : copyStatus === "failed" ? (
+              <>
+                <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Gagal Salin</span>
               </>
             ) : (
               <>
@@ -177,7 +194,7 @@ export function NegotiationSummaryBar({
               <button
                 type="button"
                 onClick={handleConfirmReset}
-                className="rounded-2xl bg-rose-600 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-700 active:scale-95"
+                className="min-h-11 rounded-2xl bg-rose-700 px-3 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-rose-800 active:scale-95"
               >
                 Yakin Reset?
               </button>
@@ -185,7 +202,7 @@ export function NegotiationSummaryBar({
                 type="button"
                 aria-label="Batalkan reset sesi"
                 onClick={handleCancelReset}
-                className="liquid-pill flex h-10 w-10 items-center justify-center text-slate-600"
+                className="liquid-pill flex min-h-11 min-w-11 items-center justify-center text-slate-700"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -195,7 +212,7 @@ export function NegotiationSummaryBar({
               type="button"
               aria-label="Reset sesi QC"
               onClick={handleRequestReset}
-              className="liquid-pill flex h-10 w-10 shrink-0 items-center justify-center text-slate-700 hover:bg-white/90"
+              className="liquid-pill flex min-h-11 min-w-11 shrink-0 items-center justify-center text-slate-800 hover:bg-white/95"
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>

@@ -1,15 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --glass-bg: rgba(255, 255, 255, 0.58);
-  --glass-bg-strong: rgba(255, 255, 255, 0.74);
-  --glass-border: rgba(255, 255, 255, 0.76);
+  --accent-royal: #0b2275;
+  --accent-royal-hover: #081a5c;
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.8);
   --glass-shadow:
-    0 10px 30px -12px rgba(15, 23, 42, 0.14),
+    0 10px 30px -12px rgba(11, 34, 117, 0.14),
     0 2px 8px -2px rgba(15, 23, 42, 0.06);
   --glass-inset:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.3);
 }
 
 html {
@@ -26,13 +28,18 @@ body {
   background-color: #eef4fb;
 }
 
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent-royal);
+  outline-offset: 2px;
+}
+
 .ambient-mesh {
   background-color: #eef4fb;
   background-image:
-    radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.34) 0px, transparent 52%),
-    radial-gradient(at 88% 12%, rgba(129, 140, 248, 0.28) 0px, transparent 50%),
-    radial-gradient(at 80% 78%, rgba(45, 212, 191, 0.24) 0px, transparent 52%),
-    radial-gradient(at 16% 86%, rgba(192, 132, 252, 0.2) 0px, transparent 54%),
+    radial-gradient(at 12% 8%, rgba(56, 189, 248, 0.3) 0px, transparent 52%),
+    radial-gradient(at 88% 12%, rgba(11, 34, 117, 0.18) 0px, transparent 50%),
+    radial-gradient(at 80% 78%, rgba(45, 212, 191, 0.22) 0px, transparent 52%),
+    radial-gradient(at 16% 86%, rgba(129, 140, 248, 0.2) 0px, transparent 54%),
     linear-gradient(180deg, #f5f9ff 0%, #e9f1fb 50%, #eef5f9 100%);
   background-attachment: fixed;
 }
@@ -53,15 +60,15 @@ body {
   border-radius: 9999px;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(255, 255, 255, 0.56) 100%
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.62) 100%
   );
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.86);
   box-shadow:
-    0 4px 14px -6px rgba(15, 23, 42, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    0 4px 14px -6px rgba(11, 34, 117, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
   transition:
     transform 150ms ease,
     background-color 150ms ease,
@@ -72,6 +79,56 @@ body {
   transform: scale(0.97);
 }
 
+.qc-group-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+/* Native <dialog> modal scroll containment & backdrop */
+dialog.history-dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: 32rem;
+  width: calc(100% - 1.5rem);
+  max-height: 82dvh;
+  margin: auto auto max(0.75rem, env(safe-area-inset-bottom)) auto;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  dialog.history-dialog {
+    margin: auto;
+  }
+}
+
+dialog.history-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.history-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(11, 34, 117, 0.28);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass,
+  .liquid-pill {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  dialog.history-dialog::backdrop {
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -79,5 +136,12 @@ body {
 
   .liquid-pill {
     transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .liquid-glass,
+  .liquid-pill {
+    border: 1px solid CanvasText;
   }
 }

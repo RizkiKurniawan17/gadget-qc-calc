@@ -61,7 +61,7 @@ export function AddCustomIssueForm({ onAdd }: AddCustomIssueFormProps) {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="liquid-pill flex w-full items-center justify-center gap-2 py-3 text-sm font-semibold text-sky-700 hover:bg-white/85"
+        className="liquid-pill flex min-h-12 w-full items-center justify-center gap-2 py-3 text-sm font-semibold text-[#0b2275] hover:bg-white/90"
       >
         <Plus className="h-4 w-4" aria-hidden="true" />
         <span>Tambah Minus Custom</span>
@@ -82,7 +82,7 @@ export function AddCustomIssueForm({ onAdd }: AddCustomIssueFormProps) {
           type="button"
           aria-label="Tutup form minus custom"
           onClick={() => setIsOpen(false)}
-          className="liquid-pill flex h-8 w-8 items-center justify-center text-slate-600"
+          className="liquid-pill flex min-h-11 min-w-11 items-center justify-center text-slate-700"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -101,6 +101,7 @@ export function AddCustomIssueForm({ onAdd }: AddCustomIssueFormProps) {
             type="text"
             required
             autoComplete="off"
+            maxLength={120}
             value={label}
             onChange={(event) => setLabel(event.target.value)}
             placeholder="Contoh: Tombol volume mendem / SIM tray patah"
@@ -151,6 +152,7 @@ export function AddCustomIssueForm({ onAdd }: AddCustomIssueFormProps) {
                 type="text"
                 inputMode="numeric"
                 autoComplete="off"
+                maxLength={13}
                 value={
                   deductionAmount === 0
                     ? ""
@@ -166,7 +168,7 @@ export function AddCustomIssueForm({ onAdd }: AddCustomIssueFormProps) {
 
         <button
           type="submit"
-          className="mt-1 inline-flex w-full items-center justify-center gap-1.5 rounded-2xl bg-sky-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-sky-700 active:scale-[0.98]"
+          className="mt-1 inline-flex min-h-11 w-full items-center justify-center gap-1.5 rounded-2xl bg-[#0b2275] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#081a5c] active:scale-[0.98]"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
           <span>Simpan Minus Custom</span>

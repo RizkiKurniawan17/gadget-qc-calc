@@ -1,5 +1,7 @@
 import type { DealIndicator, QCCheckItem, QCSession } from "@/types/qc";
 
+export const MAX_AMOUNT = 1_000_000_000;
+
 const rupiahFormatter = new Intl.NumberFormat("id-ID", {
   style: "currency",
   currency: "IDR",
@@ -7,21 +9,41 @@ const rupiahFormatter = new Intl.NumberFormat("id-ID", {
 });
 
 const NEGOTIATE_THRESHOLD_RATIO = 0.15;
+const UNSAFE_CONTROL_AND_BIDI_REGEX =
+  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g;
 
 export function sanitizeAmount(value: number): number {
   if (!Number.isFinite(value) || value < 0) {
     return 0;
   }
-  return Math.round(value);
+  return Math.min(MAX_AMOUNT, Math.round(value));
+}
+
+export function sanitizeSingleLineText(value: string, maxLength = 120): string {
+  return value
+    .replace(UNSAFE_CONTROL_AND_BIDI_REGEX, "")
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
+export function sanitizeMultiLineText(value: string, maxLength = 500): string {
+  return value
+    .replace(UNSAFE_CONTROL_AND_BIDI_REGEX, "")
+    .replace(/\r\n/g, "\n")
+    .trim()
+    .slice(0, maxLength);
 }
 
 export function getTotalDeduction(items: readonly QCCheckItem[]): number {
-  return items.reduce((total, item) => {
+  const sum = items.reduce((total, item) => {
     if (!item.isIssue) {
       return total;
     }
     return total + sanitizeAmount(item.deductionAmount);
   }, 0);
+  return sanitizeAmount(sum);
 }
 
 export function getMaxBuyPrice(
@@ -88,7 +110,9 @@ export function getDealStatus(
 }
 
 export function formatRupiah(amount: number): string {
-  const safeValue = Number.isFinite(amount) ? Math.round(amount) : 0;
+  const safeValue = Number.isFinite(amount)
+    ? Math.min(MAX_AMOUNT, Math.max(-MAX_AMOUNT, Math.round(amount)))
+    : 0;
   return rupiahFormatter.format(safeValue);
 }
 
@@ -104,8 +128,9 @@ export type NegoSummaryInput = Pick<
 >;
 
 export function generateNegoSummary(session: NegoSummaryInput): string {
-  const unitName = session.modelName.trim() || "Unit HP";
-  const region = session.regionType.trim() || "Tidak disebutkan";
+  const unitName = sanitizeSingleLineText(session.modelName, 120) || "Unit HP";
+  const region =
+    sanitizeSingleLineText(session.regionType, 40) || "Tidak disebutkan";
   const askingPrice = sanitizeAmount(session.askingPrice);
   const totalDeduction = getTotalDeduction(session.items);
   const maxBuyPrice = getMaxBuyPrice(
@@ -125,17 +150,24 @@ export function generateNegoSummary(session: NegoSummaryInput): string {
   }
 
   if (issueItems.length === 0) {
-    lines.push("• Hasil cek QC: Kondisi fisik & fungsi terpantau aman (tanpa minus).");
+    lines.push(
+      "• Hasil cek QC: Kondisi fisik & fungsi terpantau aman (tanpa minus)."
+    );
   } else {
     lines.push("• Catatan temuan / minus:");
     for (const item of issueItems) {
+      const safeLabel = sanitizeSingleLineText(item.label, 120) || "Minus";
       const deduction = sanitizeAmount(item.deductionAmount);
-      lines.push(`  - ${item.label} (est. penyesuaian ${formatRupiah(deduction)})`);
+      lines.push(
+        `  - ${safeLabel} (est. penyesuaian ${formatRupiah(deduction)})`
+      );
     }
     lines.push(`• Total penyesuaian kondisi: ${formatRupiah(totalDeduction)}`);
   }
 
-  const trimmedNotes = session.notes?.trim();
+  const trimmedNotes = session.notes
+    ? sanitizeMultiLineText(session.notes, 500)
+    : "";
   if (trimmedNotes) {
     lines.push(`• Catatan tambahan: ${trimmedNotes}`);
   }

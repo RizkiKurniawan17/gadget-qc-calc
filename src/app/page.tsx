@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BookmarkCheck, BookmarkPlus, History, Smartphone } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  BookmarkCheck,
+  BookmarkPlus,
+  History,
+  Smartphone,
+} from "lucide-react";
 import type { CustomIssuePayload } from "@/components/AddCustomIssueForm";
 import { HistoryDrawer } from "@/components/HistoryDrawer";
 import { NegotiationSummaryBar } from "@/components/NegotiationSummaryBar";
@@ -38,7 +44,9 @@ export default function HomePage() {
   const [unitForm, setUnitForm] = useState<UnitFormValues>(INITIAL_UNIT_FORM);
   const [items, setItems] = useState<QCCheckItem[]>(createInitialQCCheckItems);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const [savedFeedback, setSavedFeedback] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "failed">(
+    "idle"
+  );
   const saveTimerRef = useRef<number | null>(null);
 
   const { history, isMounted, saveSession, deleteSession } = useQCHistory();
@@ -51,26 +59,26 @@ export default function HomePage() {
     };
   }, []);
 
-  const handleUnitFormChange = (next: Partial<UnitFormValues>) => {
+  const handleUnitFormChange = useCallback((next: Partial<UnitFormValues>) => {
     setUnitForm((prev) => ({ ...prev, ...next }));
-  };
+  }, []);
 
-  const handleToggleIssue = (id: string, isIssue: boolean) => {
+  const handleToggleIssue = useCallback((id: string, isIssue: boolean) => {
     setItems((prev) =>
       prev.map((item) => (item.id === id ? { ...item, isIssue } : item))
     );
-  };
+  }, []);
 
-  const handleChangeDeduction = (id: string, amount: number) => {
+  const handleChangeDeduction = useCallback((id: string, amount: number) => {
     const safeAmount = sanitizeAmount(amount);
     setItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, deductionAmount: safeAmount } : item
       )
     );
-  };
+  }, []);
 
-  const handleAddCustomIssue = (payload: CustomIssuePayload) => {
+  const handleAddCustomIssue = useCallback((payload: CustomIssuePayload) => {
     const newItem: QCCheckItem = {
       id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       category: payload.category,
@@ -80,19 +88,19 @@ export default function HomePage() {
       isCustom: true,
     };
     setItems((prev) => [...prev, newItem]);
-  };
+  }, []);
 
-  const handleRemoveCustomIssue = (id: string) => {
+  const handleRemoveCustomIssue = useCallback((id: string) => {
     setItems((prev) => prev.filter((item) => item.id !== id));
-  };
+  }, []);
 
-  const handleResetSession = () => {
+  const handleResetSession = useCallback(() => {
     setUnitForm(INITIAL_UNIT_FORM);
     setItems(createInitialQCCheckItems());
-  };
+  }, []);
 
   const handleSaveToHistory = () => {
-    saveSession({
+    const { persisted } = saveSession({
       modelName: unitForm.modelName.trim(),
       regionType: unitForm.regionType,
       askingPrice: unitForm.askingPrice,
@@ -102,16 +110,16 @@ export default function HomePage() {
       notes: unitForm.notes.trim() || undefined,
     });
 
-    setSavedFeedback(true);
+    setSaveStatus(persisted ? "saved" : "failed");
     if (saveTimerRef.current !== null) {
       window.clearTimeout(saveTimerRef.current);
     }
     saveTimerRef.current = window.setTimeout(() => {
-      setSavedFeedback(false);
+      setSaveStatus("idle");
     }, 2000);
   };
 
-  const handleLoadSession = (session: QCSession) => {
+  const handleLoadSession = useCallback((session: QCSession) => {
     setUnitForm({
       modelName: session.modelName,
       regionType: session.regionType,
@@ -123,7 +131,11 @@ export default function HomePage() {
     setItems(session.items.map((item) => ({ ...item })));
     setIsHistoryOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+  }, []);
+
+  const handleCloseHistory = useCallback(() => {
+    setIsHistoryOpen(false);
+  }, []);
 
   const totalDeduction = getTotalDeduction(items);
   const maxBuyPrice = getMaxBuyPrice(
@@ -146,11 +158,11 @@ export default function HomePage() {
       <main className="flex flex-1 flex-col gap-5 pb-36">
         <header className="liquid-glass sticky top-3 z-20 flex items-center justify-between gap-2 rounded-3xl px-4 py-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="liquid-pill flex h-10 w-10 shrink-0 items-center justify-center text-sky-600">
+            <div className="liquid-pill flex h-10 w-10 shrink-0 items-center justify-center text-[#0b2275]">
               <Smartphone className="h-5 w-5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wide text-sky-700 uppercase">
+              <p className="text-[11px] font-semibold tracking-wide text-[#0b2275] uppercase">
                 COD Inspector
               </p>
               <h1 className="truncate text-base leading-tight font-bold text-slate-900">
@@ -160,24 +172,39 @@ export default function HomePage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
+            <span role="status" aria-live="polite" className="sr-only">
+              {saveStatus === "saved"
+                ? "Sesi QC berhasil disimpan ke riwayat."
+                : saveStatus === "failed"
+                  ? "Gagal menyimpan sesi QC ke penyimpanan lokal."
+                  : ""}
+            </span>
+
             <button
               type="button"
               onClick={handleSaveToHistory}
               aria-label="Simpan sesi QC ke riwayat"
               className={
-                savedFeedback
-                  ? "inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-2 text-xs font-semibold text-white shadow-xs transition"
-                  : "liquid-pill inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-white/90"
+                saveStatus === "saved"
+                  ? "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition"
+                  : saveStatus === "failed"
+                    ? "inline-flex min-h-11 items-center gap-1.5 rounded-full bg-rose-700 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition"
+                    : "liquid-pill inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-900 hover:bg-white/95"
               }
             >
-              {savedFeedback ? (
+              {saveStatus === "saved" ? (
                 <>
                   <BookmarkCheck className="h-4 w-4" aria-hidden="true" />
                   <span>Tersimpan!</span>
                 </>
+              ) : saveStatus === "failed" ? (
+                <>
+                  <AlertCircle className="h-4 w-4" aria-hidden="true" />
+                  <span>Gagal Simpan</span>
+                </>
               ) : (
                 <>
-                  <BookmarkPlus className="h-4 w-4 text-sky-700" aria-hidden="true" />
+                  <BookmarkPlus className="h-4 w-4 text-[#0b2275]" aria-hidden="true" />
                   <span>Simpan</span>
                 </>
               )}
@@ -187,11 +214,11 @@ export default function HomePage() {
               type="button"
               aria-label="Buka riwayat QC"
               onClick={() => setIsHistoryOpen(true)}
-              className="liquid-pill relative flex h-10 w-10 items-center justify-center text-slate-700 hover:bg-white/90"
+              className="liquid-pill relative flex min-h-11 min-w-11 items-center justify-center text-slate-800 hover:bg-white/95"
             >
               <History className="h-5 w-5" aria-hidden="true" />
               {isMounted && history.length > 0 ? (
-                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-600 px-1 text-[10px] font-bold text-white tabular-nums shadow-xs">
+                <span className="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#0b2275] px-1 text-[10px] font-bold text-white tabular-nums shadow-xs">
                   {history.length}
                 </span>
               ) : null}
@@ -221,7 +248,7 @@ export default function HomePage() {
       <HistoryDrawer
         isOpen={isHistoryOpen}
         sessions={isMounted ? history : []}
-        onClose={() => setIsHistoryOpen(false)}
+        onClose={handleCloseHistory}
         onLoadSession={handleLoadSession}
         onDeleteSession={deleteSession}
       />
