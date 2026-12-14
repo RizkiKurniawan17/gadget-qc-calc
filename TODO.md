@@ -7,7 +7,7 @@ Daftar task bertahap untuk membangun MVP sesuai [SPEC.md](./SPEC.md) dan [RULES.
   - Siapkan fondasi tampilan mobile-first bergaya iOS Liquid Glass di `src/app/globals.css` dan struktur dasar `src/app/layout.tsx` serta placeholder `src/app/page.tsx`.
   - Verifikasi dengan `npx tsc --noEmit` dan `npm run build`.
 
-- [ ] **Task 2: Model Data, Preset Checklist & Engine Kalkulasi**
+- [x] **Task 2: Model Data, Preset Checklist & Engine Kalkulasi**
   - Definisikan interface & type (`QCCategory`, `QCCheckItem`, `QCSession`, `DealStatus`) di `src/types/qc.ts`.
   - Buat daftar preset checklist default per kategori (Layar & Biometrik, Baterai & Performa, Kamera & Audio, Konektivitas & Fisik) beserta default nominal potongan di `src/data/qcPresets.ts`.
   - Buat fungsi kalkulasi murni (total potongan minus, max buy price, indikator deal, format Rupiah, generator teks ringkasan QC & poin nego) di `src/lib/calculator.ts`.
