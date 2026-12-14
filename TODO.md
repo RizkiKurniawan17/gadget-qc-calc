@@ -23,7 +23,7 @@ Daftar task bertahap untuk membangun MVP sesuai [SPEC.md](./SPEC.md) dan [RULES.
   - Tambahkan fitur tambah & hapus **Minus Custom** untuk temuan di luar daftar preset.
   - Integrasikan state checklist ke `src/app/page.tsx` dan verifikasi dengan `npx tsc --noEmit` / `npm run build`.
 
-- [ ] **Task 5: Sticky Bottom Summary & Copy Ringkasan Nego**
+- [x] **Task 5: Sticky Bottom Summary & Copy Ringkasan Nego**
   - Buat panel hasil nego sticky/floating di bagian bawah (`src/components/NegotiationSummaryBar.tsx`) yang menampilkan real-time: Total Potongan Minus, Harga Nego Maksimal, dan badge status deal (`Worth It / Gas`, `Perlu Nego`, `Skip / Kemahalan`).
   - Tambahkan tombol **Copy Ringkasan** ke clipboard dengan feedback status tersalin, serta tombol reset sesi.
   - Verifikasi dengan `npx tsc --noEmit` / `npm run build`.

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { History, Smartphone } from "lucide-react";
 import type { CustomIssuePayload } from "@/components/AddCustomIssueForm";
+import { NegotiationSummaryBar } from "@/components/NegotiationSummaryBar";
 import { QCChecklist } from "@/components/QCChecklist";
 import {
   UnitInfoForm,
@@ -13,7 +14,13 @@ import {
   DEFAULT_TARGET_PROFIT,
   REGION_TYPES,
 } from "@/data/qcPresets";
-import { sanitizeAmount } from "@/lib/calculator";
+import {
+  generateNegoSummary,
+  getDealStatus,
+  getMaxBuyPrice,
+  getTotalDeduction,
+  sanitizeAmount,
+} from "@/lib/calculator";
 import type { QCCheckItem } from "@/types/qc";
 
 const INITIAL_UNIT_FORM: UnitFormValues = {
@@ -64,42 +71,73 @@ export default function HomePage() {
     setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const handleResetSession = () => {
+    setUnitForm(INITIAL_UNIT_FORM);
+    setItems(createInitialQCCheckItems());
+  };
+
+  const totalDeduction = getTotalDeduction(items);
+  const maxBuyPrice = getMaxBuyPrice(
+    unitForm.marketPrice,
+    unitForm.targetProfit,
+    totalDeduction
+  );
+  const deal = getDealStatus(
+    unitForm.askingPrice,
+    maxBuyPrice,
+    unitForm.marketPrice
+  );
+  const summaryText = generateNegoSummary({
+    ...unitForm,
+    items,
+  });
+
   return (
-    <main className="flex flex-1 flex-col gap-5">
-      <header className="liquid-glass sticky top-3 z-20 flex items-center justify-between rounded-3xl px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="liquid-pill flex h-10 w-10 items-center justify-center text-sky-600">
-            <Smartphone className="h-5 w-5" aria-hidden="true" />
+    <>
+      <main className="flex flex-1 flex-col gap-5 pb-36">
+        <header className="liquid-glass sticky top-3 z-20 flex items-center justify-between rounded-3xl px-4 py-3">
+          <div className="flex items-center gap-3">
+            <div className="liquid-pill flex h-10 w-10 items-center justify-center text-sky-600">
+              <Smartphone className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold tracking-wide text-sky-700 uppercase">
+                COD Inspector
+              </p>
+              <h1 className="text-base leading-tight font-bold text-slate-900">
+                Gadget QC &amp; Nego
+              </h1>
+            </div>
           </div>
-          <div>
-            <p className="text-[11px] font-semibold tracking-wide text-sky-700 uppercase">
-              COD Inspector
-            </p>
-            <h1 className="text-base leading-tight font-bold text-slate-900">
-              Gadget QC &amp; Nego
-            </h1>
-          </div>
-        </div>
 
-        <button
-          type="button"
-          aria-label="Buka riwayat QC"
-          disabled
-          className="liquid-pill flex h-10 w-10 items-center justify-center text-slate-700 disabled:opacity-60"
-        >
-          <History className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </header>
+          <button
+            type="button"
+            aria-label="Buka riwayat QC"
+            disabled
+            className="liquid-pill flex h-10 w-10 items-center justify-center text-slate-700 disabled:opacity-60"
+          >
+            <History className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </header>
 
-      <UnitInfoForm values={unitForm} onChange={handleUnitFormChange} />
+        <UnitInfoForm values={unitForm} onChange={handleUnitFormChange} />
 
-      <QCChecklist
-        items={items}
-        onToggleIssue={handleToggleIssue}
-        onChangeDeduction={handleChangeDeduction}
-        onAddCustomIssue={handleAddCustomIssue}
-        onRemoveCustomIssue={handleRemoveCustomIssue}
+        <QCChecklist
+          items={items}
+          onToggleIssue={handleToggleIssue}
+          onChangeDeduction={handleChangeDeduction}
+          onAddCustomIssue={handleAddCustomIssue}
+          onRemoveCustomIssue={handleRemoveCustomIssue}
+        />
+      </main>
+
+      <NegotiationSummaryBar
+        totalDeduction={totalDeduction}
+        maxBuyPrice={maxBuyPrice}
+        deal={deal}
+        summaryText={summaryText}
+        onReset={handleResetSession}
       />
-    </main>
+    </>
   );
 }
